@@ -54,7 +54,7 @@ const assert=require('node:assert/strict');const fs=require('node:fs');const pat
  await page.screenshot({path:path.join(out,'settings-ai-1280.png')});
  await page.getByRole('tab',{name:'公众号',exact:true}).click();
  assert.equal(await page.getByLabel('作者',{exact:true}).inputValue(),'本地界面测试');
- await page.getByLabel('公众号 AppID').fill('wx1234567890abcdef');
+ await page.getByLabel('公众号 AppID').fill('wx' + 'test'.repeat(4));
  await page.getByRole('button',{name:'保存公众号配置',exact:true}).click();
  await page.getByRole('status').filter({hasText:'公众号配置已保存'}).waitFor();
  assert.equal((await page.evaluate(()=>window.studio.wechatSettingsGet())).author,'本地界面测试');
