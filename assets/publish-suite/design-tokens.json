@@ -1,0 +1,49 @@
+{
+  "id": "minimal-editorial-v1",
+  "name": "简约杂志风",
+  "version": "1.0.0",
+  "colors": {
+    "page": "#F7F7F5",
+    "surface": "#FFFFFF",
+    "text_primary": "#1C1C1A",
+    "text_body": "#3F3F3B",
+    "text_muted": "#8A857C",
+    "accent": "#A4844F",
+    "line": "#E8E5DF",
+    "line_strong": "#D8D3CA",
+    "surface_soft": "#F4F3F0"
+  },
+  "typography": {
+    "serif": "Noto Serif SC, Songti SC, SimSun, serif",
+    "sans": "PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif",
+    "h1": { "size": "31px", "line_height": 1.55, "weight": 600 },
+    "section_label": { "size": "12px", "letter_spacing": "2px" },
+    "h2": { "size": "23px", "line_height": 1.65, "weight": 600 },
+    "body": { "size": "16px", "line_height": 2.05 },
+    "quote": { "size": "17px", "line_height": 2 },
+    "closing_quote": { "size": "21px", "line_height": 1.85 }
+  },
+  "layout": {
+    "max_width": "677px",
+    "side_padding": "24-26px",
+    "section_padding": "34px 24px 38px",
+    "border_radius": "0",
+    "shadow": "none",
+    "gradient": "none"
+  },
+  "cover": {
+    "width": 900,
+    "height": 384,
+    "background": "#F4F3F0",
+    "title_font": "NotoSerifSC-VF",
+    "title_max_lines": 3,
+    "left_accent_x": 64,
+    "content_x": 92,
+    "line_color": "#D8D3CA"
+  },
+  "wechat": {
+    "inline_css_only": true,
+    "preferred_tags": ["section", "p", "h1", "h2", "h3", "strong", "span", "img"],
+    "avoid": ["flex", "grid", "css variables", "gradients", "box-shadow", "external fonts", "script"]
+  }
+}

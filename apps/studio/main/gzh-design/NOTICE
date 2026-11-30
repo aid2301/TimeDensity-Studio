@@ -1,0 +1,8 @@
+gzh-design-skill by 甲木 × 摸鱼小李
+https://github.com/isjiamu/gzh-design-skill
+Source revision: 750a50dffdc4abb5e853b98136dad13a57e64ce3
+License: AGPL-3.0-or-later
+
+themes.json adapts the container, chapter heading and paragraph HTML from
+the six upstream references/theme-*.md component libraries. Studio substitutes
+its article content and removes unused sample labels.

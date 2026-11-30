@@ -1,0 +1,12 @@
+{
+  "productId": "timedensity-studio",
+  "appVersion": "1.1.8",
+  "stage": "review",
+  "schemaTarget": 4,
+  "schemaReadMin": 1,
+  "schemaReadMax": 4,
+  "schemaWriteMin": 4,
+  "schemaWriteMax": 4,
+  "platform": "win-x64",
+  "productionReady": false
+}

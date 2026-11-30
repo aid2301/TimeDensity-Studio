@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><AssemblyName>InstallMaintenance</AssemblyName></PropertyGroup><ItemGroup><ProjectReference Include="../Maintenance.Core/Maintenance.Core.csproj" /></ItemGroup></Project>

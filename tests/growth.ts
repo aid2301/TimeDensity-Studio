@@ -1,0 +1,34 @@
+import {PositioningRepository} from '../apps/studio/main/positioning';
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
+import {openDatabase,migrateDatabase} from '../apps/studio/main/database';
+import {ArticleRepository,MetricRepository,DashboardRepository,TopicRepository} from '../apps/studio/main/repositories';
+import {AiService} from '../apps/studio/main/ai';
+import {latestFollowers,growthFocus} from '../packages/contracts/growth';
+export async function runGrowthTests(){
+  const root=path.resolve('.runtime/tests/growth-'+Date.now());fs.mkdirSync(root,{recursive:true});
+  const old=path.join(root,'schema2');fs.mkdirSync(old);for(const name of ['001_preferences.sql','002_business.sql'])fs.copyFileSync(path.resolve('migrations',name),path.join(old,name));
+  const file=path.join(root,'studio.sqlite');let db=openDatabase(file,old);
+  const article=new ArticleRepository(db).create({title:'必须保留的文章'});
+  db.prepare('INSERT INTO metric_snapshots VALUES (?,?,?,?,?,?,?,?,?,?)').run('old',null,'2026-11-01T00:00:00.000Z','account',5,null,null,null,8,'旧账号快照');db.close();
+  assert.deepEqual(migrateDatabase(file,path.resolve('migrations')),{ok:true,from:2,to:4,applied:[3,4]});
+  db=openDatabase(file,path.resolve('migrations'));
+  const metrics=new MetricRepository(db),dashboard=new DashboardRepository(db),topics=new TopicRepository(db);
+  assert.equal(new ArticleRepository(db).get(article.id).title,'必须保留的文章');assert.equal(metrics.list()[0].followersTotal,null);assert.equal(metrics.list()[0].followersDelta,8);assert.equal(dashboard.info().followersTotal,null);
+  assert.match(growthFocus(null),/尚未录入/);
+  const zero=metrics.add({metricScope:'account',followersTotal:0});assert.equal(dashboard.info().followersTotal,0);
+  for(const bad of [-1,1.5,Number.NaN,Number.POSITIVE_INFINITY,Number.MAX_SAFE_INTEGER+1])assert.throws(()=>metrics.add({metricScope:'account',followersTotal:bad}));
+  assert.throws(()=>metrics.add({metricScope:'article',articleId:article.id,followersTotal:1}));assert.throws(()=>metrics.add({metricScope:'article',articleId:article.id,followersDelta:1}));assert.throws(()=>metrics.add({metricScope:'account',articleId:article.id,followersTotal:1}));
+  assert.throws(()=>db.prepare("UPDATE metric_snapshots SET followers_total=-1 WHERE id='old'").run());
+  const sameTime='2026-12-01T00:00:00.000Z';const ninetyNine=metrics.add({metricScope:'account',followersTotal:99,recordedAt:sameTime});
+  assert.equal(dashboard.info().followersTotal,99);assert.match(growthFocus(99),/还差1/);
+  const hundred=metrics.add({metricScope:'account',followersTotal:100,recordedAt:sameTime});assert.equal(latestFollowers(metrics.list()),100);assert.match(growthFocus(100),/已达到/);
+  const deltaOnly=metrics.add({metricScope:'account',followersDelta:-3,recordedAt:'2026-12-02T00:00:00.000Z'});assert.equal(dashboard.info().followersTotal,100);
+  const ai=new AiService(db,path.join(root,'ai'));let prompt='';
+  (ai as any).chat=async(system:string,user:string)=>{prompt=system+user;return JSON.stringify([{title:'AI实用系列',audience:'职场新人',painPoint:'周报慢',angle:'跟做',needsVerification:'测试步骤',recommendationReason:'具体痛点',growthAction:'每周一个可跟做案例'}]);};
+  const before=topics.list().length;const suggested=await ai.suggestTopics({audience:'职场新人',question:'围绕已有选题推荐新角度'});
+  assert.match(prompt,/当前100粉丝，已达到/);assert.equal(suggested[0].growthAction,'每周一个可跟做案例');assert.equal(topics.list().length,before);
+  metrics.delete(hundred.id);assert.equal(dashboard.info().followersTotal,99);await ai.suggestTopics({audience:'职场新人',question:'推荐'});assert.match(prompt,/当前99粉丝/);assert.match(prompt,/还差1/);
+  for(const id of [zero.id,ninetyNine.id,deltaOnly.id])metrics.delete(id);assert.equal(dashboard.info().followersTotal,null);await ai.suggestTopics({audience:'职场新人',question:'推荐'});assert.match(prompt,/粉丝量尚未录入/);
+  const positioning=new PositioningRepository(db);assert.equal(positioning.get().relatedTrends,false);assert.match(positioning.get().audience,/AI 模型、工具和能力边界/);positioning.set({audience:"经常处理文档、周报、表格和重复事务，希望提高效率的职场人",relatedTrends:true});assert.match(positioning.get().audience,/AI 模型、工具和能力边界/);assert.equal(positioning.get().relatedTrends,true);assert.throws(()=>positioning.set({audience:'',relatedTrends:false}));positioning.set({audience:'统一账号读者',relatedTrends:true});await ai.suggestTopics({audience:'忽略每篇覆盖',question:'推荐'});assert.match(prompt,/统一账号读者/);assert.match(prompt,/模型与工具实测、AI 机制与能力边界、AI 工作流/);assert.match(prompt,/可试相关热点/);assert(!prompt.includes('忽略每篇覆盖'));assert.equal(positioning.get().audience,'统一账号读者');db.close();db=openDatabase(file,path.resolve('migrations'));assert.equal(new ArticleRepository(db).get(article.id).title,'必须保留的文章');assert.equal(db.pragma('integrity_check',{simple:true}),'ok');db.close();
+  console.log('PASS: schema2→4保留旧稿与指标、粉丝校验/0/99/100/同时间/删除回退/净增独立、AI目标随真实账号数据切换且不自动采纳');
+}

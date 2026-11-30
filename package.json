@@ -1,0 +1,46 @@
+{
+  "name": "timedensity-studio-workspace",
+  "version": "1.1.8",
+  "private": true,
+  "workspaces": [
+    "apps/studio",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "build": "vite build --config apps/studio/vite.config.ts && node scripts/build-main.mjs",
+    "typecheck": "tsc --noEmit",
+    "dev": "npm run build && electron apps/studio",
+    "test": "npm run build && node scripts/run-tests.mjs",
+    "test:ui": "node tests/integration/ui.cjs",
+    "pack:electron": "npm run build:publisher && electron-builder --dir --win --x64 --config electron-builder.json",
+    "setup:electron": "node node_modules/electron/install.js && electron-rebuild -f -w better-sqlite3",
+    "test:review": "node tests/integration/review.cjs",
+    "test:remaining": "node tests/integration/remaining.cjs",
+    "build:publisher": "node scripts/build-publisher.mjs"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "4.2.1",
+    "@mozilla/readability": "0.6.0",
+    "@tailwindcss/vite": "4.3.4",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "electron": "45.2.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "ipaddr.js": "2.5.0",
+    "linkedom": "0.18.15",
+    "playwright": "1.64.1",
+    "tailwindcss": "4.3.4",
+    "typescript": "7.0.2",
+    "vite": "8.3.5"
+  },
+  "dependencies": {
+    "@tiptap/pm": "^3.32.2",
+    "@tiptap/react": "^3.32.2",
+    "@tiptap/starter-kit": "^3.32.2"
+  },
+  "license": "AGPL-3.0-or-later"
+}

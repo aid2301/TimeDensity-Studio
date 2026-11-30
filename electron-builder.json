@@ -1,0 +1,39 @@
+{
+  "appId": "studio.timedensity.desktop",
+  "productName": "TimeDensityApp",
+  "directories": {
+    "app": "apps/studio",
+    "output": "artifacts/electron"
+  },
+  "files": [
+    "dist/main.cjs",
+    "dist/preload.cjs",
+    "dist/renderer/**/*",
+    "dist/migrations/*.sql",
+    "package.json",
+    "app-version.json",
+    "dist/gzh-design/*"
+  ],
+  "asar": true,
+  "extraResources": [
+    {
+      "from": "assets/app-icon.ico",
+      "to": "app.ico"
+    },
+    {
+      "from": ".runtime/publish-worker/EditorialBuilder.exe",
+      "to": "EditorialBuilder.exe"
+    }
+  ],
+  "asarUnpack": [
+    "**/*.node"
+  ],
+  "npmRebuild": true,
+  "win": {
+    "icon": "assets/app-icon.ico",
+    "target": "dir",
+    "executableName": "TimeDensityApp",
+    "signAndEditExecutable": false
+  },
+  "electronDist": "node_modules/electron/dist"
+}

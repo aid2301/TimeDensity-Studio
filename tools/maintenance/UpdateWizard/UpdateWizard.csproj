@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><AssemblyName>时间密度更新</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Maintenance.Core/Maintenance.Core.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(WizardPackages)' != ''">
+    <EmbeddedResource Include="$(WizardPackages)/TimeDensity-Maintenance-v$(Version).zip" LogicalName="maintenance.zip" />
+    <EmbeddedResource Include="$(WizardPackages)/TimeDensity-Studio-v$(Version)-update.zip" LogicalName="application.zip" />
+  </ItemGroup>
+</Project>
